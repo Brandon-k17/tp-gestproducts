@@ -55,11 +55,6 @@ avec des variables d'environnement, par exemple `SPRING_DATASOURCE_PASSWORD` ou 
 .\mvnw.cmd spring-boot:run
 ```
 
-Si le port 8081 est déjà pris :
-
-```powershell
-$env:SERVER_PORT=8082; .\mvnw.cmd spring-boot:run
-```
 
 - Swagger UI : http://localhost:8081/swagger-ui/index.html
 - Description OpenAPI : http://localhost:8081/v3/api-docs (copie exportée dans `docs/openapi.json`)
