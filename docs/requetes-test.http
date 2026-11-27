@@ -1,0 +1,325 @@
+### Jeu de données de test – API gestion de produits
+### À exécuter dans l'ordre, sur une base vide (les identifiants supposent que les catégories ont les id 1 à 4).
+### IntelliJ : bouton ▶ à gauche de chaque requête. VS Code : extension REST Client.
+
+@baseUrl = http://localhost:8081/api/v1
+
+############################################
+### 1. CATÉGORIES
+############################################
+
+### Créer la catégorie Informatique (id 1)
+POST {{baseUrl}}/categories
+Content-Type: application/json
+
+{ "name": "Informatique" }
+
+### Créer la catégorie Téléphonie (id 2)
+POST {{baseUrl}}/categories
+Content-Type: application/json
+
+{ "name": "Téléphonie" }
+
+### Créer la catégorie Électroménager (id 3)
+POST {{baseUrl}}/categories
+Content-Type: application/json
+
+{ "name": "Électroménager" }
+
+### Créer la catégorie Mobilier de bureau (id 4)
+POST {{baseUrl}}/categories
+Content-Type: application/json
+
+{ "name": "Mobilier de bureau" }
+
+### Lister les catégories (triées par nom)
+GET {{baseUrl}}/categories
+
+############################################
+### 2. PRODUITS (création valide → 201)
+############################################
+
+### Ordinateur portable
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "LAP-001",
+  "name": "Ordinateur portable HP 15 pouces",
+  "description": "Intel Core i5, 8 Go de RAM, SSD 256 Go",
+  "price": 349000.00,
+  "quantity": 12,
+  "categoryId": 1
+}
+
+### Souris
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "MOU-001",
+  "name": "Souris sans fil Logitech",
+  "description": "Récepteur USB, autonomie 12 mois",
+  "price": 8500.00,
+  "quantity": 45,
+  "categoryId": 1
+}
+
+### Clavier
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "KEY-001",
+  "name": "Clavier AZERTY filaire",
+  "price": 6000.00,
+  "quantity": 30,
+  "categoryId": 1
+}
+
+### Smartphone
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "TEL-001",
+  "name": "Smartphone Samsung Galaxy A15",
+  "description": "128 Go, double SIM",
+  "price": 115000.00,
+  "quantity": 20,
+  "categoryId": 2
+}
+
+### Chargeur
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "CHG-001",
+  "name": "Chargeur rapide USB-C 25 W",
+  "price": 7500.00,
+  "quantity": 60,
+  "categoryId": 2
+}
+
+### Réfrigérateur
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "FRI-001",
+  "name": "Réfrigérateur 2 portes 250 L",
+  "description": "Classe énergétique A+",
+  "price": 285000.00,
+  "quantity": 4,
+  "categoryId": 3
+}
+
+### Ventilateur
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "VEN-001",
+  "name": "Ventilateur sur pied 40 cm",
+  "price": 18000.00,
+  "quantity": 25,
+  "categoryId": 3
+}
+
+### Chaise de bureau
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "CHA-001",
+  "name": "Chaise de bureau ergonomique",
+  "description": "Dossier en maille, hauteur réglable",
+  "price": 65000.00,
+  "quantity": 8,
+  "categoryId": 4
+}
+
+############################################
+### 3. CONSULTATION ET LISTE
+############################################
+
+### Consulter le produit 1 → 200
+GET {{baseUrl}}/products/1
+
+### Liste par défaut (page 0, 10 produits, tri par id)
+GET {{baseUrl}}/products
+
+### Pagination : page 1 de 3 produits
+GET {{baseUrl}}/products?page=1&size=3
+
+### Tri par prix décroissant
+GET {{baseUrl}}/products?sort=price,desc
+
+### Filtre sur le nom (contient, sans tenir compte de la casse)
+GET {{baseUrl}}/products?name=SOURIS
+
+### Filtre par catégorie (Informatique)
+GET {{baseUrl}}/products?categoryId=1
+
+### Fourchette de prix, triée par prix croissant
+GET {{baseUrl}}/products?minPrice=7000&maxPrice=100000&sort=price,asc
+
+### Tous les filtres combinés
+GET {{baseUrl}}/products?categoryId=1&minPrice=5000&maxPrice=10000&sort=name&size=5
+
+############################################
+### 4. MODIFICATION ET STOCK
+############################################
+
+### Modifier le produit 1 (prix et description) → 200
+PUT {{baseUrl}}/products/1
+Content-Type: application/json
+
+{
+  "sku": "LAP-001",
+  "name": "Ordinateur portable HP 15 pouces",
+  "description": "Intel Core i5, 16 Go de RAM, SSD 512 Go",
+  "price": 399000.00,
+  "quantity": 12,
+  "categoryId": 1
+}
+
+### Entrée de stock : +10 smartphones → 200 (quantité 30)
+PATCH {{baseUrl}}/products/4/stock
+Content-Type: application/json
+
+{ "delta": 10 }
+
+### Sortie de stock : -3 réfrigérateurs → 200 (quantité 1)
+PATCH {{baseUrl}}/products/6/stock
+Content-Type: application/json
+
+{ "delta": -3 }
+
+### Supprimer le ventilateur → 204
+DELETE {{baseUrl}}/products/7
+
+############################################
+### 5. CAS D'ERREUR
+############################################
+
+### 400 – plusieurs champs invalides (SKU mal formé, nom vide, prix négatif, stock négatif)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "lap 001",
+  "name": "",
+  "price": -5,
+  "quantity": -1,
+  "categoryId": 1
+}
+
+### 400 – nom trop court (2 caractères) et prix avec 3 décimales
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "TST-001",
+  "name": "TV",
+  "price": 1500.999,
+  "quantity": 1,
+  "categoryId": 1
+}
+
+### 400 – quantité décimale
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "TST-002",
+  "name": "Produit test",
+  "price": 1000,
+  "quantity": 2.5,
+  "categoryId": 1
+}
+
+### 400 – JSON mal formé
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{ "sku": "TST-003", "name":
+
+### 404 – catégorie inexistante
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "TST-004",
+  "name": "Produit sans catégorie",
+  "price": 1000,
+  "quantity": 1,
+  "categoryId": 99
+}
+
+### 409 – SKU déjà utilisé
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": "LAP-001",
+  "name": "Autre ordinateur",
+  "price": 250000,
+  "quantity": 3,
+  "categoryId": 1
+}
+
+### 409 – modifier le produit 1 avec le SKU du produit 2
+PUT {{baseUrl}}/products/1
+Content-Type: application/json
+
+{
+  "sku": "MOU-001",
+  "name": "Ordinateur portable HP 15 pouces",
+  "price": 399000.00,
+  "quantity": 12,
+  "categoryId": 1
+}
+
+### 409 – catégorie déjà existante (la casse ne compte pas)
+POST {{baseUrl}}/categories
+Content-Type: application/json
+
+{ "name": "informatique" }
+
+### 404 – produit inexistant
+GET {{baseUrl}}/products/999
+
+### 400 – identifiant non numérique
+GET {{baseUrl}}/products/abc
+
+### 200 – taille de page supérieure à 100 : ramenée à 100 (voir "page.size" dans la réponse)
+GET {{baseUrl}}/products?size=500
+
+### 400 – champ de tri inconnu (INVALID_SORT)
+GET {{baseUrl}}/products?sort=couleur,desc
+
+### 409 – sortie de stock supérieure au stock (chaise : 8 en stock)
+PATCH {{baseUrl}}/products/8/stock
+Content-Type: application/json
+
+{ "delta": -20 }
+
+### 400 – ajustement de stock égal à 0
+PATCH {{baseUrl}}/products/8/stock
+Content-Type: application/json
+
+{ "delta": 0 }
+
+### 400 – delta absent
+PATCH {{baseUrl}}/products/8/stock
+Content-Type: application/json
+
+{ }
+
+### 404 – supprimer un produit déjà supprimé
+DELETE {{baseUrl}}/products/7
+
+### 405 – verbe non supporté
+PATCH {{baseUrl}}/products/1

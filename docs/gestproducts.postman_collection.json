@@ -1,0 +1,97 @@
+{
+  "info": {
+    "name": "API gestion de produits",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081/api/v1" }
+  ],
+  "item": [
+    {
+      "name": "1. Créer une catégorie",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/categories",
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Informatique\"\n}" }
+      }
+    },
+    {
+      "name": "2. Lister les catégories",
+      "request": { "method": "GET", "url": "{{baseUrl}}/categories" }
+    },
+    {
+      "name": "3. Créer un produit (201)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sku\": \"LAP-001\",\n  \"name\": \"Ordinateur portable 15 pouces\",\n  \"description\": \"8 Go de RAM, SSD 256 Go\",\n  \"price\": 349000.00,\n  \"quantity\": 12,\n  \"categoryId\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Créer un produit invalide (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/products",
+        "body": { "mode": "raw", "raw": "{\n  \"sku\": \"lap 001\",\n  \"name\": \"\",\n  \"price\": -5,\n  \"quantity\": 2,\n  \"categoryId\": 1\n}" }
+      }
+    },
+    {
+      "name": "5. Créer un produit avec un SKU existant (409)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/products",
+        "body": { "mode": "raw", "raw": "{\n  \"sku\": \"LAP-001\",\n  \"name\": \"Autre ordinateur\",\n  \"price\": 1000,\n  \"quantity\": 1,\n  \"categoryId\": 1\n}" }
+      }
+    },
+    {
+      "name": "6. Lister les produits (page, tri, filtres)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/products?page=0&size=10&sort=price,desc&name=portable" }
+    },
+    {
+      "name": "7. Consulter un produit",
+      "request": { "method": "GET", "url": "{{baseUrl}}/products/1" }
+    },
+    {
+      "name": "8. Consulter un produit inexistant (404)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/products/99" }
+    },
+    {
+      "name": "9. Modifier un produit",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/products/1",
+        "body": { "mode": "raw", "raw": "{\n  \"sku\": \"LAP-001\",\n  \"name\": \"Ordinateur portable 15 pouces\",\n  \"description\": \"16 Go de RAM\",\n  \"price\": 399000.00,\n  \"quantity\": 12,\n  \"categoryId\": 1\n}" }
+      }
+    },
+    {
+      "name": "10. Sortie de stock",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/products/1/stock",
+        "body": { "mode": "raw", "raw": "{\n  \"delta\": -3\n}" }
+      }
+    },
+    {
+      "name": "11. Sortie de stock trop grande (409)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/products/1/stock",
+        "body": { "mode": "raw", "raw": "{\n  \"delta\": -1000\n}" }
+      }
+    },
+    {
+      "name": "12. Supprimer un produit (204)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/products/1" }
+    }
+  ]
+}
